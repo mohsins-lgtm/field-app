@@ -538,7 +538,7 @@ async function markAttendance() {
 function pagesFor(role) {
   const list = ['home', 'reports'];
   if (['supervisor', 'main_supervisor', 'admin'].includes(role)) list.push('team', 'notify');
-  if (role === 'admin') list.push('users');
+  if (role === 'admin' || role === 'main_supervisor') list.push('users');
   return list;
 }
 function route() {
@@ -1170,7 +1170,7 @@ async function renderUsers() {
         <label>${t('phoneReq')}<input id="u-phone" type="tel" inputmode="numeric" required></label>
         <label>${t('passwordMin')}<input id="u-pass" type="text" minlength="8" required></label>
         <label>${t('roleLbl')}
-          <select id="u-role">${ROLES.map((r) => `<option value="${r}">${roleLabel(r)}</option>`).join('')}</select>
+          <select id="u-role">${ROLES.filter((r) => me.role === 'admin' || r !== 'admin').map((r) => `<option value="${r}">${roleLabel(r)}</option>`).join('')}</select>
         </label>
         <label>${t('reportsTo')}
           <select id="u-boss"><option value="">${t('noneOpt')}</option>
@@ -1348,6 +1348,7 @@ function checkBulkRows(objs) {
     seen.add(clean.email);
     if (!/^\d{10}$/.test(clean.phone)) errors.push(t('errPhone'));
     if (!ROLES.includes(clean.role)) errors.push(t('errRole'));
+    else if (me.role !== 'admin' && clean.role === 'admin') errors.push(t('errRole'));
     if (clean.reports_to && !knownEmails.has(clean.reports_to) && !fileEmails.has(clean.reports_to)) errors.push(t('errBoss'));
     if (clean.password && clean.password.length < 8) errors.push(t('passwordMin'));
     return { line: idx + 2, clean, errors };
