@@ -40,6 +40,8 @@ h3 { margin: 4px 0 10px; font-size: 1.1rem; }
   position: sticky; top: 0; z-index: 20;
 }
 .topbar strong { font-size: 1.1rem; }
+.brand-logo { height: 46px; width: auto; background: #fff; border-radius: 6px; padding: 2px; }
+.site-footer { text-align: center; font-size: .82rem; color: var(--muted); padding: 16px 12px 24px; border-top: 1px solid var(--line); margin-top: 12px; }
 .who { flex: 1; font-size: .9rem; opacity: .95; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar .lang-select { min-height: 40px; font-size: 16px; padding: 6px 8px; border-radius: 8px; border: 0; }
 .tabs {

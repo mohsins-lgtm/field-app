@@ -1,7 +1,7 @@
 // Offline helper: keeps the app's own files on the phone so the app
 // still opens with poor or no internet. Data is never cached here;
 // the app itself saves offline entries (see "outbox" in app.js).
-const CACHE = 'fwr-v1';
+const CACHE = 'fwr-v3';
 const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'app.js', 'manifest.json'];
 
 self.addEventListener('install', (e) => {
