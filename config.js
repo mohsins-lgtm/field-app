@@ -6,7 +6,7 @@
 // =====================================================================
 window.APP_CONFIG = {
   SUPABASE_URL: 'https://uhgmydhlkinomrckjran.supabase.co',   // CHANGE ME
-  SUPABASE_ANON_KEY: 'sb_publishable_ic40h8-RRwuW6h9zfLZwQQ_XhZ2V__b',          // CHANGE ME
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVoZ215ZGhsa2lub21yY2tqcmFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODQwNDEsImV4cCI6MjExMjQ2MDA0MX0.tvU248Op1CeTcxlTXqlH44v-6RmJtLTXV3CmyuK7A0o',          // CHANGE ME
 
   // Default screen language. Users can switch to मराठी or हिन्दी.
   DEFAULT_LANGUAGE: 'en',
