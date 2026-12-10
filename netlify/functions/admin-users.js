@@ -108,14 +108,25 @@ exports.handler = async (event) => {
 
   // 2. Only admins may continue.
   const callerProfile = await sbFetch(`/rest/v1/profiles?id=eq.${caller.id}&select=role`);
-  if (!callerProfile.ok || callerProfile.data?.[0]?.role !== 'admin') {
+  if (!callerProfile.ok || !['admin', 'main_supervisor'].includes(callerProfile.data?.[0]?.role)) {
     const rows = Array.isArray(callerProfile.data) ? callerProfile.data.length : 'n/a';
     return reply(403, { error: `Only admins can manage users. Lookup for your login: status ${callerProfile.status}, profile rows found ${rows}, role ${callerProfile.data?.[0]?.role ?? 'none'}. Check the profiles table (see README).` });
   }
 
+  const callerRole = callerProfile.data[0].role;
+
   // 3. Do the requested action.
   let body = {};
   try { body = JSON.parse(event.body || '{}'); } catch { return reply(400, { error: 'Bad request' }); }
+  // Main supervisors can manage everyone except admin accounts.
+  if (callerRole === 'main_supervisor') {
+    if (body.role === 'admin') return reply(403, { error: 'Main supervisors cannot create admin accounts' });
+    if (['set_active', 'reset_password'].includes(body.action)) {
+      const target = await sbFetch(`/rest/v1/profiles?id=eq.${body.user_id}&select=role`);
+      if (target.data?.[0]?.role === 'admin') return reply(403, { error: 'Main supervisors cannot change admin accounts' });
+    }
+  }
+
   try {
     switch (body.action) {
       case 'create': return await createUser(body);
