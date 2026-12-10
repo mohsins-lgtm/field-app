@@ -50,7 +50,7 @@ const I18N = {
     micPermission: 'Microphone', pickPerson: 'Choose a person.',
     reportTitle: 'Monthly Work Report', person: 'Person', me: '(me)', month: 'Month', showReport: 'Show report',
     savePdf: 'Save as PDF / Print', pdfHint: '"Save as PDF" opens the print window. Choose "Save as PDF" as the printer.',
-    preparing: 'Preparing report…', name: 'Name', village: 'Village', year: 'Year',
+    loading: 'Loading…', closesIn: 'Entries close in {time}', closedNow: 'Closed for today', preparing: 'Preparing report…', name: 'Name', village: 'Village', year: 'Year',
     daysPresent: 'Days present', daysActivity: 'Days with activity', entriesCount: 'Entries', photosCount: 'Photos',
     noLoginDay: 'No login recorded', voiceNoteReport: '🔊 Voice note attached', flagged: 'flagged',
     workerSig: 'Worker signature: ____________________', supSig: 'Supervisor review: ____________________',
@@ -131,7 +131,7 @@ const I18N = {
     micPermission: 'मायक्रोफोन', pickPerson: 'एक व्यक्ती निवडा.',
     reportTitle: 'मासिक कामाचा अहवाल', person: 'व्यक्ती', me: '(मी)', month: 'महिना', showReport: 'अहवाल दाखवा',
     savePdf: 'PDF म्हणून जतन / छापा', pdfHint: '"PDF म्हणून जतन" छपाई विंडो उघडते. प्रिंटर म्हणून "Save as PDF" निवडा.',
-    preparing: 'अहवाल तयार होत आहे…', name: 'नाव', village: 'गाव', year: 'वर्ष',
+    loading: 'लोड होत आहे…', closesIn: 'नोंदी {time} मध्ये बंद होतील', closedNow: 'आजसाठी बंद', preparing: 'अहवाल तयार होत आहे…', name: 'नाव', village: 'गाव', year: 'वर्ष',
     daysPresent: 'हजर दिवस', daysActivity: 'कामाचे दिवस', entriesCount: 'नोंदी', photosCount: 'फोटो',
     noLoginDay: 'लॉगिन नोंद नाही', voiceNoteReport: '🔊 आवाज नोंद जोडली', flagged: 'चिन्हांकित',
     workerSig: 'कर्मचाऱ्याची सही: ____________________', supSig: 'पर्यवेक्षकाची तपासणी: ____________________',
@@ -212,7 +212,7 @@ const I18N = {
     micPermission: 'माइक्रोफ़ोन', pickPerson: 'एक व्यक्ति चुनें।',
     reportTitle: 'मासिक कार्य रिपोर्ट', person: 'व्यक्ति', me: '(मैं)', month: 'महीना', showReport: 'रिपोर्ट दिखाएँ',
     savePdf: 'PDF के रूप में सेव / प्रिंट', pdfHint: '"PDF के रूप में सेव" प्रिंट विंडो खोलता है। प्रिंटर के रूप में "Save as PDF" चुनें।',
-    preparing: 'रिपोर्ट तैयार हो रही है…', name: 'नाम', village: 'गाँव', year: 'वर्ष',
+    loading: 'लोड हो रहा है…', closesIn: 'प्रविष्टियाँ {time} में बंद होंगी', closedNow: 'आज के लिए बंद', preparing: 'रिपोर्ट तैयार हो रही है…', name: 'नाम', village: 'गाँव', year: 'वर्ष',
     daysPresent: 'उपस्थित दिन', daysActivity: 'गतिविधि वाले दिन', entriesCount: 'प्रविष्टियाँ', photosCount: 'फ़ोटो',
     noLoginDay: 'लॉगिन दर्ज नहीं', voiceNoteReport: '🔊 आवाज़ नोट जुड़ा', flagged: 'चिह्नित',
     workerSig: 'कर्मी के हस्ताक्षर: ____________________', supSig: 'पर्यवेक्षक की जाँच: ____________________',
@@ -562,7 +562,8 @@ async function renderHome() {
   app.innerHTML = `
     <h2>${t('todayTitle', { date: fmtDate(todayIST()) })}</h2>
     <p class="hint">${t('editHint')}</p>
-    <section id="attendance-status" class="card"></section>
+    <section id="attendance-status" class="card status-card"></section>
+    ${canEdit ? '<p id="closing" class="closing"></p>' : ''}
     <section id="inbox" class="card" hidden></section>
     ${canEdit ? `
     <section class="card">
@@ -593,10 +594,38 @@ async function renderHome() {
       <p class="hint">${t('photoLimitHint', { n: cfg.MAX_PHOTOS_PER_DAY })}</p>
       <div id="photos" class="thumbs"></div>
     </section>` : `<p class="card error">${t('closedToday')}</p>`}
-    <section class="card"><h3>${t('todayEntries')}</h3><div id="entries"></div></section>`;
+    <section class="card"><h3>${t('todayEntries')}</h3><div id="entries"><p class="hint loading">${t('loading')}</p></div></section>`;
 
   if (canEdit) bindEntryForm();
+  startCountdown();
   await Promise.all([loadAttendanceStatus(), loadInbox(), loadToday()]);
+}
+
+let countdownTimer = null;
+// Shows "Entries close in 2h 15m" on the Today screen; updates every 30 seconds.
+function startCountdown() {
+  clearInterval(countdownTimer);
+  updateCountdown();
+  countdownTimer = setInterval(updateCountdown, 30000);
+}
+function updateCountdown() {
+  const el = $('#closing');
+  if (!el) return clearInterval(countdownTimer);
+  const left = LOCK_MINUTE - minutesIST();
+  if (left <= 0) { el.textContent = t('closedNow'); el.classList.add('urgent'); return; }
+  const h = Math.floor(left / 60), m = left % 60;
+  el.textContent = t('closesIn', { time: h ? `${h}h ${m}m` : `${m}m` });
+  el.classList.toggle('urgent', left <= 60);
+}
+
+// Gives each cell its column name, so tables read as cards on phones.
+function labelTables(root) {
+  root.querySelectorAll('table.list').forEach((tb) => {
+    const heads = [...tb.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    tb.querySelectorAll('tbody tr').forEach((tr) => {
+      [...tr.children].forEach((td, i) => { td.dataset.label = heads[i] || ''; });
+    });
+  });
 }
 
 async function loadAttendanceStatus() {
@@ -981,7 +1010,7 @@ async function renderTeam() {
       <label>${t('monthForExcel')} <input type="month" id="t-month" value="${d.slice(0, 7)}"></label>
       <button class="primary" id="t-excel">${t('downloadExcel')}</button>
     </div>
-    <section id="t-summary" class="card"></section>
+    <section id="t-summary" class="card"><p class="hint loading">${t('loading')}</p></section>
     <section id="t-entries"></section>`;
   $('#t-show').onclick = () => loadTeamDay($('#t-date').value);
   $('#t-excel').onclick = () => exportExcel($('#t-month').value);
@@ -1030,6 +1059,7 @@ async function loadTeamDay(date) {
         <td>${(logsBy[w.id] || []).length}</td><td>${photoCount[w.id] || 0}</td></tr>`).join('')}
       </tbody></table></div>`;
 
+  labelTables($('#t-summary'));
   const audio = await storageUrls('work-audio', (logs || []).map((l) => l.audio_path));
   const nameOf = Object.fromEntries(ws.map((w) => [w.id, w.full_name]));
   $('#t-entries').innerHTML = (logs || []).length
@@ -1209,6 +1239,7 @@ async function renderUsers() {
       </table></div>
     </section>`;
 
+  labelTables(app);
   $('#u-form').onsubmit = async (e) => {
     e.preventDefault();
     try {
@@ -1372,6 +1403,7 @@ function renderBulkPreview() {
       <span class="hint" id="u-progress"></span>
     </div>`;
   $('#u-run').onclick = runBulkImport;
+  labelTables(box);
 }
 
 async function runBulkImport() {
@@ -1420,6 +1452,7 @@ async function runBulkImport() {
       </tbody></table></div>
     <div class="row"><button id="u-results">${t('downloadResults')}</button></div>`;
   $('#u-results').onclick = downloadResults;
+  labelTables($('#u-preview'));
   renderUsersAfterImport();
 }
 
