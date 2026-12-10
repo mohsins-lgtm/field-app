@@ -97,7 +97,7 @@ async function resetPassword(b) {
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return reply(405, { error: 'Use POST' });
-  if (!URL_ || !KEY) return reply(500, { error: 'Server not set up: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing in Netlify settings' });
+  if (!URL_ || !KEY) return reply(500, { error: 'Server not set up. Missing in Netlify: ' + [!URL_ && 'SUPABASE_URL', !KEY && 'SUPABASE_SERVICE_ROLE_KEY'].filter(Boolean).join(', ') + '. Add them under Environment variables, then Trigger deploy.' });
 
   // 1. Who is calling? Check their sign-in token.
   const token = (event.headers.authorization || event.headers.Authorization || '').replace(/^Bearer /, '');
@@ -109,7 +109,8 @@ exports.handler = async (event) => {
   // 2. Only admins may continue.
   const callerProfile = await sbFetch(`/rest/v1/profiles?id=eq.${caller.id}&select=role`);
   if (!callerProfile.ok || callerProfile.data?.[0]?.role !== 'admin') {
-    return reply(403, { error: 'Only admins can manage users' });
+    const rows = Array.isArray(callerProfile.data) ? callerProfile.data.length : 'n/a';
+    return reply(403, { error: `Only admins can manage users. Lookup for your login: status ${callerProfile.status}, profile rows found ${rows}, role ${callerProfile.data?.[0]?.role ?? 'none'}. Check the profiles table (see README).` });
   }
 
   // 3. Do the requested action.
