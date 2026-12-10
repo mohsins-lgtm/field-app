@@ -474,7 +474,7 @@ async function loadProfile(session) {
   const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
   if (error) {
     if (cached && cached.id === session.user.id) me = cached; // offline: use the saved profile
-    else return renderLogin(t('noConnect'));
+    else { console.error('Profile load failed:', error); return renderLogin(t('noConnect') + ' [' + (error.message || error.code || 'unknown') + ']'); }
   } else if (!data) {
     await sb.auth.signOut();
     return renderLogin(t('notSetUp'));
