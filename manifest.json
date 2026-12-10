@@ -1,0 +1,8 @@
+{
+  "name": "Field Work Reporting",
+  "short_name": "Field Work",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a"
+}
